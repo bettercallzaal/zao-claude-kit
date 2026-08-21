@@ -1,0 +1,97 @@
+{
+  "$comment": "Drop-in .claude/settings.json template. Allow = the read/verify/PR path; deny = the irreversible set. Extend allow per repo; never shorten deny.",
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git checkout -b*)",
+      "Bash(git push -u origin*)",
+      "Bash(gh pr create*)",
+      "Bash(gh pr view*)",
+      "Bash(gh pr list*)",
+      "Bash(npm test*)",
+      "Bash(npm run lint*)",
+      "Bash(npm run build*)",
+      "Bash(python3 tools/verify.py*)",
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "deny": [
+      "Bash(DROP TABLE*)",
+      "Bash(Remove-Item*-Recurse*)",
+      "Bash(cat .env*)",
+      "Bash(curl*--request DELETE*)",
+      "Bash(curl*-X DELETE*)",
+      "Bash(del /f /s*)",
+      "Bash(docker system prune*--volumes*)",
+      "Bash(docker volume rm *)",
+      "Bash(drop table*)",
+      "Bash(find * -delete)",
+      "Bash(gh release delete*)",
+      "Bash(gh repo delete*)",
+      "Bash(git branch -D main*)",
+      "Bash(git clean -fd*)",
+      "Bash(git clean -fdx*)",
+      "Bash(git clean -xfd*)",
+      "Bash(git push --force*)",
+      "Bash(git push --force*main*)",
+      "Bash(git push --force-with-lease*main*)",
+      "Bash(git push main*)",
+      "Bash(git push origin main*)",
+      "Bash(git reset --hard origin/main*)",
+      "Bash(git reset --hard*)",
+      "Bash(grep*.env*)",
+      "Bash(npm publish*)",
+      "Bash(rd /s*)",
+      "Bash(rm -fr /Users/*)",
+      "Bash(rm -fr ~/*)",
+      "Bash(rm -r $HOME*)",
+      "Bash(rm -r /Users/*)",
+      "Bash(rm -r ~/*)",
+      "Bash(rm -rf $HOME*)",
+      "Bash(rm -rf .git*)",
+      "Bash(rm -rf /)*",
+      "Bash(rm -rf /Users/*)",
+      "Bash(rm -rf /c/Users/*)",
+      "Bash(rm -rf C:\\\\Users*)",
+      "Bash(rm -rf ~/*)",
+      "Bash(rm -rf ~/.claude/*)",
+      "Bash(rm -rf ~/Documents/*)",
+      "Bash(shred *)",
+      "Bash(supabase db reset*)",
+      "Bash(supabase migrate down*)",
+      "Edit(.env*)"
+    ]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "osascript -e 'display notification \"Claude needs you\" with title \"Claude Code\"' 2>/dev/null || notify-send 'Claude Code' 'Claude needs you' 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/tools/secret-guard.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0"
+  }
+}
