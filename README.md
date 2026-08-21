@@ -22,6 +22,16 @@ tools/
 patterns/                   monorepo-as-lab, PR-only discipline, self-paced loops, doc numbering
 ```
 
+## Quick Start
+
+```bash
+git clone https://github.com/bettercallzaal/zao-claude-kit.git
+cd zao-claude-kit
+./setup.sh /path/to/your/repo
+```
+
+See [CLAUDE.md](CLAUDE.md) for detailed commands, or read on for the manual approach.
+
 ## Install (five minutes)
 
 1. Copy `.claude/rules/` into your repo's `.claude/rules/`. Delete any rule
@@ -59,3 +69,7 @@ patterns in `patterns/` describe what they do so you can build your own.
 ## Licence
 
 MIT. Credit appreciated, not required.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Each rule PR must name the failure it prevents.

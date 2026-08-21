@@ -56,6 +56,25 @@ import sys
 ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip()
 
 
+def _areas():
+    """Workspaces to scan: the repo root plus any first-level directory holding
+    its own package.json (a monorepo's apps). Override with VERIFY_AREAS=a,b."""
+    env = os.environ.get('VERIFY_AREAS')
+    if env:
+        return [a for a in env.split(',') if a]
+    areas = ['.']
+    for d in sorted(os.listdir(ROOT)):
+        if d.startswith('.') or d == 'node_modules':
+            continue
+        if os.path.isfile(os.path.join(ROOT, d, 'package.json')):
+            areas.append(d)
+    return areas
+
+
+AREAS = _areas()
+SRC_BASES = [os.path.join(ROOT, a, 'src') for a in AREAS] + [os.path.join(ROOT, 'packages')]
+
+
 def say(source: str, answer: str) -> None:
     """One answer, one source. The source is not decoration - it is the point."""
     print(f'  {answer}')
@@ -65,7 +84,7 @@ def say(source: str, answer: str) -> None:
 def cmd_dep(name: str) -> int:
     """What is ACTUALLY installed - not what a caret range permits."""
     found = False
-    for area in ('.', 'bot'):
+    for area in AREAS:
         lock = os.path.join(ROOT, area, 'package-lock.json')
         pkg = os.path.join(ROOT, area, 'package.json')
         if not os.path.exists(lock):
@@ -121,8 +140,7 @@ def cmd_wired(stem: str) -> int:
     itself cannot answer the second one.
     """
     exists, callers, tests = [], [], []
-    for base in (os.path.join(ROOT, 'bot', 'src'), os.path.join(ROOT, 'src'),
-                 os.path.join(ROOT, 'packages')):
+    for base in SRC_BASES:
         if not os.path.isdir(base):
             continue
         for p in _ts_files(base):
@@ -139,7 +157,7 @@ def cmd_wired(stem: str) -> int:
                 (tests if '__tests__' in rel or '.test.' in rel else callers).append(rel)
 
     if not exists:
-        say('filesystem walk of bot/src, src, packages', f'{stem}: DOES NOT EXIST')
+        say('filesystem walk of src/ in each workspace and packages/', f'{stem}: DOES NOT EXIST')
         return 0
     print(f'\n  defined in : {", ".join(exists)}')
     print(f'  imported by: {", ".join(callers) if callers else "NOTHING (not wired)"}')
@@ -154,7 +172,7 @@ def cmd_wired(stem: str) -> int:
 def cmd_flag(name: str) -> int:
     """What value does the code accept? `true` is not universally true."""
     hits = []
-    for base in (os.path.join(ROOT, 'bot', 'src'), os.path.join(ROOT, 'src')):
+    for base in SRC_BASES:
         if not os.path.isdir(base):
             continue
         for p in _ts_files(base):
@@ -171,7 +189,7 @@ def cmd_flag(name: str) -> int:
             if not any(h[0] == rel for h in hits):
                 hits.append((rel, 'read', '(no direct comparison)'))
     if not hits:
-        say('grep of bot/src and src', f'{name}: not referenced anywhere')
+        say('grep of src/ in each workspace', f'{name}: not referenced anywhere')
         return 0
     print()
     for rel, op, lit in hits:
@@ -200,7 +218,7 @@ def cmd_exists(term: str) -> int:
             dirs[:] = [d for d in dirs if d != '__tests__']
             if 'route.ts' in files and t in root.lower():
                 routes.append(os.path.relpath(root, os.path.join(ROOT, 'src', 'app')))
-    for base in (os.path.join(ROOT, 'bot', 'src'), os.path.join(ROOT, 'src', 'lib')):
+    for base in SRC_BASES + [os.path.join(ROOT, 'src', 'lib')]:
         if not os.path.isdir(base):
             continue
         for p in _ts_files(base):
@@ -227,7 +245,7 @@ def cmd_exists(term: str) -> int:
         print(f'    {d}')
     if routes or mods or docs:
         print('\n  Something already covers this. Extend it rather than adding a second.')
-    say('filesystem scan of src/app/api, bot/src, src/lib and research/', '')
+    say('filesystem scan of src/app/api, src/ in each workspace, src/lib and docs/', '')
     return 0
 
 
@@ -235,7 +253,7 @@ def cmd_env() -> int:
     """Is the toolchain even installed? Ask BEFORE believing any tool's output."""
     print()
     ok = True
-    for area in ('.', 'bot'):
+    for area in AREAS:
         nm = os.path.join(ROOT, area, 'node_modules')
         label = area if area != '.' else 'root'
         if not os.path.isdir(nm):

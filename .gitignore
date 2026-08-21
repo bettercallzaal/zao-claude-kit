@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Editors
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Environment
+.env
+
+# Claude Code local settings (never commit user's personal settings)
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Node (if examples added)
+node_modules/
+package-lock.json

@@ -83,7 +83,7 @@ interface ApiResponse<T> {
 }
 ```
 
-Already-shipped routes with ad-hoc shapes don't need refactoring — apply to NEW routes.
+Already-shipped routes with ad-hoc shapes don't need refactoring - apply to NEW routes.
 
 ## Source
 
